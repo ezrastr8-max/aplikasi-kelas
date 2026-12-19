@@ -2,8 +2,9 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Nexus Class XII.2 App Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050a14">
+  <title>CYBER-HUD // Nexus Class XII.2 - SMA NEGERI 1 BODEH</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,10 +15,10 @@
       theme: {
         extend: {
           colors: {
-            nexusDark: '#0a0507',
-            nexusCard: '#180c10',
-            nexusAccent: '#ef4444',
-            nexusPurple: '#f43f5e'
+            nexusDark: '#050a14',
+            nexusCard: '#0c1527',
+            nexusAccent: '#3b82f6',
+            nexusCyan: '#06b6d4'
           }
         }
       }
@@ -30,34 +31,157 @@
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
   <style>
+    :root {
+      --hud-bg: #02050c;
+      --hud-panel: rgba(5, 13, 28, 0.9);
+      --hud-cyan: #00f0ff;
+      --hud-blue: #2563eb;
+      --hud-gold: #facc15;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #0a0507;
-      color: #f3f4f6;
+      background-color: var(--hud-bg);
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(0, 240, 255, 0.14), transparent 55%),
+        radial-gradient(circle at 90% 25%, rgba(37, 99, 235, 0.14), transparent 45%);
+      color: #e2e8f0;
       overflow-x: hidden;
     }
 
-    .glow-bg {
-      position: absolute;
-      width: 100%;
-      height: 400px;
-      background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, rgba(225, 29, 72, 0.08) 50%, rgba(0,0,0,0) 70%);
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
+    .font-mono, .hud-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 55%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 55%, transparent 100%);
+      z-index: -3;
+      pointer-events: none;
+    }
+
+    .hud-scanline {
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 240, 255, 0.022) 4px
+      );
       z-index: -1;
       pointer-events: none;
     }
 
-    .nexus-card {
-      background: rgba(24, 12, 16, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    #bgParticles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
     }
-    .nexus-card:active, .nexus-card:hover {
-      border-color: rgba(239, 68, 68, 0.5);
-      box-shadow: 0 0 15px rgba(239, 68, 68, 0.15);
+
+    .glow-bg {
+      position: fixed;
+      width: 100%;
+      height: 300px;
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.22), rgba(0, 240, 255, 0.25), rgba(37, 99, 235, 0.22));
+      top: -120px;
+      left: 0;
+      filter: blur(70px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hud-clip {
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+
+    .hud-clip-sm {
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    .nexus-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(7, 19, 39, 0.92), rgba(3, 9, 20, 0.96));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 240, 255, 0.24);
+      box-shadow:
+        inset 0 0 0 1px rgba(37, 99, 235, 0.14),
+        0 10px 28px -12px rgba(0, 0, 0, 0.85);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .nexus-card::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 26px;
+      height: 2px;
+      background: var(--hud-cyan);
+      box-shadow: 0 0 8px var(--hud-cyan);
+      pointer-events: none;
+    }
+    .nexus-card:hover {
+      border-color: rgba(0, 240, 255, 0.72);
+      box-shadow:
+        0 0 22px rgba(0, 240, 255, 0.18),
+        inset 0 0 16px rgba(0, 240, 255, 0.06);
+      transform: translateY(-1px);
+    }
+    .nexus-card:active {
+      transform: scale(0.985);
+    }
+
+    .wali-gold-card {
+      position: relative;
+      background: linear-gradient(135deg, rgba(66, 48, 4, 0.72), rgba(16, 12, 3, 0.95));
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      box-shadow:
+        0 0 24px rgba(250, 204, 21, 0.16),
+        inset 0 0 16px rgba(250, 204, 21, 0.08);
+    }
+    .wali-gold-card::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 34px;
+      height: 2px;
+      background: var(--hud-gold);
+      box-shadow: 0 0 10px var(--hud-gold);
+      pointer-events: none;
+    }
+
+    .hero-frame {
+      position: relative;
+      background: linear-gradient(160deg, rgba(6, 18, 38, 0.95), rgba(2, 6, 15, 0.98));
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      box-shadow:
+        0 0 36px -10px rgba(0, 240, 255, 0.25),
+        inset 0 0 24px rgba(37, 99, 235, 0.12);
+    }
+
+    .title-gradient {
+      background: linear-gradient(90deg, #ffffff 0%, #67e8f9 55%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+
+    .hud-tag {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -68,7 +192,6 @@
       scrollbar-width: none;
     }
 
-    /* Running text / marquee */
     .marquee-container {
       overflow: hidden;
       white-space: nowrap;
@@ -77,136 +200,225 @@
     .marquee-content {
       display: inline-block;
       padding-left: 100%;
-      animation: marquee 22s linear infinite;
+      animation: marquee 24s linear infinite;
     }
     @keyframes marquee {
       0% { transform: translate(0, 0); }
       100% { transform: translate(-100%, 0); }
     }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      animation: spinSlow 14s linear infinite;
+    }
+
+    .fade-photo {
+      transition: opacity 0.35s ease;
+    }
+
+    .ticker-box {
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .ticker-track {
+      display: inline-flex;
+      gap: 2.5rem;
+      padding-left: 100%;
+      animation: tickerMove 11s linear infinite;
+    }
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @keyframes eqPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.45); }
+      50% { box-shadow: 0 0 14px 2px rgba(0, 240, 255, 0.35); }
+    }
+    .music-playing {
+      animation: eqPulse 1.8s ease-in-out infinite;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between relative pb-10">
+<body class="min-h-screen flex flex-col justify-between relative pb-12">
+
+  <div class="cyber-grid"></div>
+  <div class="hud-scanline"></div>
+  <canvas id="bgParticles"></canvas>
+  <div class="glow-bg"></div>
 
   <!-- LOADING SCREEN -->
-  <div id="loadingScreen" class="fixed inset-0 bg-[#0a0507] z-50 flex flex-col items-center justify-center space-y-4 transition-opacity duration-500">
+  <div id="loadingScreen" class="fixed inset-0 bg-[#050a14] z-50 flex flex-col items-center justify-center space-y-4 transition-opacity duration-500">
     <div class="relative flex items-center justify-center">
-      <div class="w-16 h-16 border-4 border-red-500/20 border-t-red-500 rounded-full animate-spin"></div>
-      <img src="logo1.png" onerror="this.src='https://via.placeholder.com/150/ef4444/ffffff?text=XII.2'" alt="Logo Kelas" class="w-8 h-8 absolute object-contain rounded-full">
+      <div class="w-20 h-20 border-4 border-blue-500/20 border-t-blue-500 border-r-cyan-400 rounded-full animate-spin"></div>
+      <img src="logo1.png" onerror="this.src='https://via.placeholder.com/150/2563eb/ffffff?text=XII.2'" alt="Logo Kelas" class="w-10 h-10 absolute object-contain rounded-full spin-slow">
     </div>
-    <div class="text-center px-4">
+    <div class="text-center px-4 space-y-1">
       <h2 class="text-white font-extrabold text-lg tracking-wider uppercase">CLASS XII.2 MIPA</h2>
+      <p class="text-xs font-bold tracking-[0.22em] text-blue-400 uppercase">SMA NEGERI 1 BODEH</p>
     </div>
   </div>
-
-  <div class="glow-bg"></div>
 
   <!-- CONTAINER UTAMA -->
   <main id="mainContent" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-4 opacity-0 transition-opacity duration-700">
 
-    <!-- HERO PROFILE BANNER WIDGET -->
-    <div data-aos="fade-down" class="nexus-card rounded-2xl overflow-hidden border border-red-500/30 shadow-2xl p-4 md:p-6">
-      <div class="flex justify-between items-center mb-3">
-        <div class="flex items-center space-x-2">
-          <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-          <span class="text-xs font-bold tracking-widest text-red-400 uppercase">KENANGAN XII.2 MIPA</span>
+    <!-- WIDGET WALI KELAS & STATISTIK RINGKAS -->
+    <div data-aos="fade-down" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="nexus-card wali-gold-card hud-clip-sm p-4 flex items-center space-x-3 md:col-span-2">
+        <div class="p-2.5 rounded-lg bg-yellow-500/20 border border-yellow-400/40 text-yellow-400 shrink-0">
+          <i data-lucide="crown" class="w-5 h-5"></i>
+        </div>
+        <div class="overflow-hidden">
+          <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-yellow-400">WALI KELAS :RETNO INDRAYATI, S.Pd</p>
+          <p class="text-sm font-extrabold text-yellow-100 tracking-wide truncate">Retno Indaryati, S.Pd</p>
         </div>
       </div>
 
-      <!-- VIDEO BANNER -->
-      <div class="relative w-full aspect-video md:aspect-[21/9] rounded-xl overflow-hidden border border-white/10 bg-slate-900 mb-3 border-b">
-        <video 
-          id="heroVideo"
-          autoplay 
-          loop 
-          muted 
-          playsinline 
-          webkit-playsinline
-          preload="auto"
+      <div class="nexus-card p-3 rounded-xl border border-white/10 grid grid-cols-3 gap-2 text-center items-center">
+        <div>
+          <p class="text-base font-extrabold text-blue-400 font-mono">32</p>
+          <p class="text-[10px] text-gray-400 uppercase font-semibold">Siswa</p>
+        </div>
+        <div class="border-x border-white/10">
+          <p class="text-base font-extrabold text-cyan-400 font-mono">100</p>
+          <p class="text-[10px] text-gray-400 uppercase font-semibold">Foto</p>
+        </div>
+        <div>
+          <p class="text-base font-extrabold text-sky-400 font-mono">5</p>
+          <p class="text-[10px] text-gray-400 uppercase font-semibold">Hari</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO PROFILE BANNER WIDGET -->
+    <div data-aos="fade-down" class="hero-frame hud-clip overflow-hidden p-4 md:p-6 backdrop-blur-xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="relative flex items-center justify-center w-8 h-8 rounded-full border border-blue-500/40 bg-blue-950/60 shrink-0">
+            <img src="Foto1.png" onerror="this.src='https://via.placeholder.com/64/2563eb/ffffff?text=X2'" alt="Logo" class="w-5 h-5 rounded-full object-contain spin-slow">
+          </div>
+          <div>
+            <div class="flex items-center space-x-1.5">
+              <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+              <span class="text-[11px] font-bold tracking-widest text-blue-400 uppercase">KENANGAN XII.2 MIPA</span>
+            </div>
+            <p class="text-[10px] font-extrabold tracking-[0.18em] text-cyan-300 uppercase">SMA NEGERI 1 BODEH</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <audio id="bgMusic" src="music1.mp3" loop preload="auto"></audio>
+          <button id="musicToggleBtn" onclick="toggleKenanganMusic()" class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-[10px] font-bold text-cyan-200 flex items-center gap-1.5 hover:bg-cyan-500 hover:text-slate-950 active:scale-95 transition">
+            <i id="musicToggleIcon" data-lucide="music" class="w-3.5 h-3.5 text-cyan-300"></i>
+            <span id="musicToggleText">Lagu Kenangan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- FOTO BANNER (DIBEDAKAN DARI GALERI #01) -->
+      <div class="relative w-full aspect-video md:aspect-[21/9] rounded-xl overflow-hidden border border-blue-500/20 bg-slate-950 mb-3">
+        <img
+          id="Foto1.png"
+          src="Foto1.png"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='foto/banner.jpg';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='foto/foto2.jpg';}else if(this.dataset.fb==='2'){this.dataset.fb='3';this.src='foto2.jpg';}else{this.onerror=null;this.src='https://via.placeholder.com/1200x514/0c1527/38bdf8?text=Banner+Kenangan+XII.2+MIPA';}"
+          alt="Banner Kenangan XII.2 MIPA SMA Negeri 1 Bodeh"
           class="w-full h-full object-cover">
-          <source src="video1.mp4" type="video/mp4">
-          Browser Anda tidak mendukung tag video.
-        </video>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#180c10] via-transparent to-transparent pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0c1527] via-transparent to-transparent pointer-events-none"></div>
       </div>
 
       <div class="flex flex-col pt-1">
-        <div class="flex items-center space-x-2 mb-1">
-          <i data-lucide="code-2" class="w-5 h-5 text-red-500"></i>
-          <h1 class="text-xl font-extrabold text-white tracking-wide">Ezra Developer</h1>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="code-2" class="w-5 h-5 text-blue-500 shrink-0"></i>
+            <h1 class="text-base sm:text-xl font-extrabold tracking-wide title-gradient">EZRA LEORENZA GEMA ADZANSYAH</h1>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/35 text-[10px] font-bold text-blue-300 uppercase tracking-wider">SMA NEGERI 1 BODEH</span>
         </div>
         <!-- RUNNING TEXT DENGAN PESAN PERPISAHAN -->
-        <div class="marquee-container text-xs text-red-400 font-medium">
+        <div class="marquee-container mt-1.5 py-1.5 px-3 rounded-lg bg-blue-950/50 border border-blue-500/20 text-xs text-cyan-300 font-medium">
           <div class="marquee-content">
-            Selamat Datang di Garis Akhir XII MIPA 2. Tempat kita berhenti sejenak untuk menengok ke belakang, mensyukuri setiap lelah, dan merayakan indahnya kebersamaan sebelum berpisah.
+            Selamat Datang di Garis Akhir XII MIPA 2 SMA NEGERI 1 BODEH. Tempat kita berhenti sejenak untuk menengok ke belakang, mensyukuri setiap lelah, dan merayakan indahnya kebersamaan sebelum berpisah.
           </div>
         </div>
       </div>
     </div>
 
-    <!-- DEVICE STATUS -->
-    <div data-aos="fade-up" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono text-gray-400">
-      <div class="nexus-card p-3 rounded-xl flex items-center space-x-2 border border-white/5">
-        <i data-lucide="globe" class="w-4 h-4 text-red-400 shrink-0"></i>
-        <span class="truncate">NEGARA: <strong class="text-white">Indonesia</strong></span>
+    <!-- COUNTDOWN & DEVICE STATUS -->
+    <div data-aos="fade-up" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono text-gray-300">
+      <div class="nexus-card hud-clip-sm p-3 flex items-center space-x-2 min-w-0">
+        <i data-lucide="school" class="w-4 h-4 text-blue-400 shrink-0"></i>
+        <div class="ticker-box">
+          <div class="ticker-track">
+            <span>SEKOLAH: <strong class="text-white">SMA NEGERI 1 BODEH</strong></span>
+            <span>SEKOLAH: <strong class="text-white">SMA NEGERI 1 BODEH</strong></span>
+          </div>
+        </div>
       </div>
-      <div class="nexus-card p-3 rounded-xl flex items-center space-x-2 border border-white/5">
-        <i data-lucide="smartphone" class="w-4 h-4 text-rose-400 shrink-0"></i>
+      <div class="nexus-card hud-clip-sm p-3 flex items-center space-x-2 min-w-0">
+        <i data-lucide="smartphone" class="w-4 h-4 text-cyan-400 shrink-0"></i>
         <span class="truncate">DEVICE: <strong id="deviceDetect" class="text-white">Android / iPhone</strong></span>
       </div>
-      <div class="nexus-card p-3 rounded-xl flex items-center space-x-2 border border-white/5">
-        <i data-lucide="chrome" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-        <span class="truncate">BROWSER: <strong class="text-white">Mobile Web</strong></span>
+      <div class="nexus-card hud-clip-sm p-3 flex items-center space-x-2 min-w-0">
+        <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-400 shrink-0"></i>
+        <div class="ticker-box">
+          <div class="ticker-track">
+            <span>KELAS: <strong class="text-cyan-300">XII MIPA 2</strong></span>
+            <span>KELAS: <strong class="text-cyan-300">XII MIPA 2</strong></span>
+          </div>
+        </div>
       </div>
-      <div class="nexus-card p-3 rounded-xl flex items-center space-x-2 border border-white/5">
-        <i data-lucide="wifi" class="w-4 h-4 text-red-400 shrink-0"></i>
+      <div class="nexus-card hud-clip-sm p-3 flex items-center space-x-2 min-w-0">
+        <i data-lucide="wifi" class="w-4 h-4 text-emerald-400 shrink-0"></i>
         <span class="truncate">STATUS: <strong class="text-emerald-400">• Online</strong></span>
       </div>
     </div>
 
-    <!-- WIDGET JAM & TANGGAL DENGAN DROPDOWN JADWAL OTOMATIS -->
-    <div data-aos="fade-up" class="nexus-card rounded-xl border border-red-500/30 bg-red-950/20 shadow-md overflow-hidden transition-all duration-300">
-      <!-- HEADER WIDGET (DAPAT DI-KLIK) -->
-      <div onclick="toggleScheduleDropdown()" class="p-4 flex items-center justify-between cursor-pointer select-none hover:bg-red-500/5 transition">
+    <!-- WIDGET JAM & TANGGAL DENGAN DROPDOWN JADWAL OTOMATIS + SPOTLIGHT -->
+    <div data-aos="fade-up" class="nexus-card hud-clip-sm overflow-hidden transition-all duration-300">
+      <div onclick="toggleScheduleDropdown()" class="p-4 flex items-center justify-between cursor-pointer select-none hover:bg-blue-500/5 transition">
         <div class="flex items-center space-x-3">
-          <div class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 shrink-0">
+          <div class="p-2.5 rounded-lg bg-blue-500/15 border border-blue-500/35 text-blue-400 shrink-0">
             <i data-lucide="clock" class="w-5 h-5"></i>
           </div>
           <div>
-            <p id="liveDate" class="text-xs text-gray-400 font-medium">Loading Tanggal...</p>
-            <div class="flex items-center space-x-1 mt-0.5">
-              <p id="liveTodayStatus" class="text-xs font-bold text-red-400">Jadwal Otomatis</p>
-              <!-- TOMBOL PANAH ATAS / BAWAH -->
-              <div class="p-0.5 rounded bg-red-500/20 text-red-400">
+            <p id="liveDate" class="text-xs text-gray-300 font-medium">Loading Tanggal...</p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+              <p id="liveTodayStatus" class="text-xs font-bold text-blue-400">Jadwal Otomatis</p>
+              <span id="liveSlotBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 uppercase">Menghitung...</span>
+              <div class="p-0.5 rounded bg-blue-500/20 text-blue-400">
                 <i id="toggleArrowIcon" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-300"></i>
               </div>
             </div>
           </div>
         </div>
         <div class="text-right">
-          <p id="liveClock" class="text-xl sm:text-2xl font-mono font-extrabold text-red-500 tracking-wider">00:00:00</p>
+          <p id="liveClock" class="text-xl sm:text-2xl font-mono font-extrabold text-blue-400 tracking-wider">00:00:00</p>
           <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">WIB</span>
         </div>
       </div>
 
       <!-- KONTEN DROPDOWN JADWAL HARI INI -->
-      <div id="todayScheduleDropdown" class="hidden border-t border-red-500/20 p-4 bg-black/40 space-y-3 transition-all">
+      <div id="todayScheduleDropdown" class="hidden border-t border-blue-500/20 p-4 bg-black/40 space-y-3 transition-all">
         <div class="flex items-center justify-between">
-          <span id="todayDropdownTitle" class="text-xs font-extrabold text-red-400 uppercase tracking-wider flex items-center gap-1.5">
+          <span id="todayDropdownTitle" class="text-xs font-extrabold text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
             <i data-lucide="calendar-check" class="w-4 h-4"></i> JADWAL HARI INI
           </span>
           <span class="text-[10px] text-gray-400">Otomatis Terdeteksi</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <!-- JADWAL MAPEL HARI INI -->
           <div class="nexus-card p-3 rounded-lg border border-white/10 bg-black/50">
             <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-1.5 border-b border-white/10 pb-1.5">
-              <i data-lucide="book-open" class="w-3.5 h-3.5 text-rose-400"></i> Mapel Hari Ini
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-cyan-400"></i> Mapel Hari Ini
             </h4>
             <div id="todayMapelList" class="space-y-1.5 text-xs"></div>
           </div>
 
-          <!-- JADWAL PIKET HARI INI -->
           <div class="nexus-card p-3 rounded-lg border border-white/10 bg-black/50">
             <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-1.5 border-b border-white/10 pb-1.5">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i> Piket Kebersihan Hari Ini
@@ -217,42 +429,36 @@
       </div>
     </div>
 
-    <!-- WIDGET WALI KELAS -->
-    <div data-aos="fade-up" class="nexus-card p-4 rounded-xl flex items-center space-x-3 border border-amber-500/30 bg-amber-950/10 shadow-md">
-      <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 shrink-0">
-        <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
-      </div>
-      <div>
-        <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-400">WALI KELAS XII.2 MIPA</p>
-        <p class="text-sm font-extrabold text-white tracking-wide">RETNO INDARYATI, S.Pd</p>
-      </div>
-    </div>
-
-    <!-- TAB FILTER ATAS -->
-    <div data-aos="fade-up" class="flex items-center space-x-2 overflow-x-auto pb-1 no-scrollbar">
-      <button id="filterAll" onclick="switchMainTab('all')" class="filter-btn px-4 py-2 rounded-full bg-red-600 text-white font-bold text-xs flex items-center space-x-1.5 whitespace-nowrap shadow-md shadow-red-600/30 transition">
-        <i data-lucide="layout-grid" class="w-4 h-4"></i>
-        <span>All Menu</span>
+    <!-- TAB FILTER ATAS (GRID 3 KOLOM AGAR TAMPAK SEMUA TANPA GESER) -->
+    <div data-aos="fade-up" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <button id="filterAll" onclick="switchMainTab('all')" class="filter-btn px-2 py-2.5 hud-clip-sm bg-cyan-500 text-slate-950 font-extrabold text-[11px] hud-mono flex items-center justify-center space-x-1 shadow-[0_0_16px_rgba(0,240,255,0.45)] transition">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5 shrink-0"></i>
+        <span class="truncate">All Menu</span>
       </button>
 
-      <button id="filterSiswa" onclick="switchMainTab('namasiswa')" class="filter-btn px-4 py-2 rounded-full nexus-card text-gray-400 hover:text-white font-medium text-xs flex items-center space-x-1.5 whitespace-nowrap transition">
-        <i data-lucide="users" class="w-4 h-4"></i>
-        <span>Siswa (32)</span>
+      <button id="filterSiswa" onclick="switchMainTab('namasiswa')" class="filter-btn px-2 py-2.5 hud-clip-sm nexus-card text-cyan-100/80 hover:text-cyan-300 font-medium text-[11px] hud-mono flex items-center justify-center space-x-1 transition">
+        <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
+        <span class="truncate">Siswa (32)</span>
       </button>
 
-      <button id="filterMapel" onclick="switchMainTab('jadwalmapel')" class="filter-btn px-4 py-2 rounded-full nexus-card text-gray-400 hover:text-white font-medium text-xs flex items-center space-x-1.5 whitespace-nowrap transition">
-        <i data-lucide="book-open" class="w-4 h-4"></i>
-        <span>Jadwal Mapel</span>
+      <button id="filterMapel" onclick="switchMainTab('jadwalmapel')" class="filter-btn px-2 py-2.5 hud-clip-sm nexus-card text-cyan-100/80 hover:text-cyan-300 font-medium text-[11px] hud-mono flex items-center justify-center space-x-1 transition">
+        <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0"></i>
+        <span class="truncate">Mapel</span>
       </button>
 
-      <button id="filterPiket" onclick="switchMainTab('jadwalpiket')" class="filter-btn px-4 py-2 rounded-full nexus-card text-gray-400 hover:text-white font-medium text-xs flex items-center space-x-1.5 whitespace-nowrap transition">
-        <i data-lucide="sparkles" class="w-4 h-4"></i>
-        <span>Jadwal Piket</span>
+      <button id="filterPiket" onclick="switchMainTab('jadwalpiket')" class="filter-btn px-2 py-2.5 hud-clip-sm nexus-card text-cyan-100/80 hover:text-cyan-300 font-medium text-[11px] hud-mono flex items-center justify-center space-x-1 transition">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+        <span class="truncate">Piket</span>
       </button>
 
-      <button id="filterGaleri" onclick="switchMainTab('galeri')" class="filter-btn px-4 py-2 rounded-full nexus-card text-gray-400 hover:text-white font-medium text-xs flex items-center space-x-1.5 whitespace-nowrap transition">
-        <i data-lucide="image" class="w-4 h-4"></i>
-        <span>Galeri Foto (100)</span>
+      <button id="filterGaleri" onclick="switchMainTab('galeri')" class="filter-btn px-2 py-2.5 hud-clip-sm nexus-card text-cyan-100/80 hover:text-cyan-300 font-medium text-[11px] hud-mono flex items-center justify-center space-x-1 transition">
+        <i data-lucide="image" class="w-3.5 h-3.5 shrink-0"></i>
+        <span class="truncate">Galeri</span>
+      </button>
+
+      <button id="filterPesan" onclick="switchMainTab('pesan')" class="filter-btn px-2 py-2.5 hud-clip-sm nexus-card text-cyan-100/80 hover:text-cyan-300 font-medium text-[11px] hud-mono flex items-center justify-center space-x-1 transition">
+        <i data-lucide="message-square-heart" class="w-3.5 h-3.5 shrink-0"></i>
+        <span class="truncate">Pesan</span>
       </button>
     </div>
 
@@ -260,28 +466,28 @@
     <div id="viewHomeGrid" class="space-y-3">
       <div class="flex items-center justify-between px-1">
         <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-          <i data-lucide="grid" class="w-4 h-4 text-red-500"></i> Pilih Aplikasi / Feature
+          <i data-lucide="grid" class="w-4 h-4 text-blue-500"></i> Pilih Aplikasi / Feature
         </h2>
-        <span class="text-xs text-red-400 font-mono">8 Links & Apps</span>
+        <span class="text-xs text-blue-400 font-mono">9 Links & Apps</span>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         <div onclick="switchMainTab('namasiswa')" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative">
           <div class="flex items-start justify-between mb-2">
-            <div class="p-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400">
+            <div class="p-2 rounded-lg bg-blue-500/15 border border-blue-500/35 text-blue-400">
               <i data-lucide="users" class="w-4 h-4"></i>
             </div>
             <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-gray-500"></i>
           </div>
           <div>
             <h3 class="text-xs sm:text-sm font-bold text-white">Daftar Siswa</h3>
-            <p class="text-[10px] sm:text-xs text-gray-400 mt-0.5">32 Anggota Kelas</p>
+            <p class="text-[10px] sm:text-xs text-gray-400 mt-0.5">Tap Profil & Search</p>
           </div>
         </div>
 
         <div onclick="switchMainTab('jadwalmapel')" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative">
           <div class="flex items-start justify-between mb-2">
-            <div class="p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400">
+            <div class="p-2 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-400">
               <i data-lucide="book-open" class="w-4 h-4"></i>
             </div>
             <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-gray-500"></i>
@@ -294,7 +500,7 @@
 
         <div onclick="switchMainTab('jadwalpiket')" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative">
           <div class="flex items-start justify-between mb-2">
-            <div class="p-2 rounded-lg bg-orange-500/10 border border-orange-500/30 text-orange-400">
+            <div class="p-2 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-400">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
             </div>
             <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-gray-500"></i>
@@ -307,20 +513,33 @@
 
         <div onclick="switchMainTab('galeri')" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative">
           <div class="flex items-start justify-between mb-2">
-            <div class="p-2 rounded-lg bg-pink-500/10 border border-pink-500/30 text-pink-400">
+            <div class="p-2 rounded-lg bg-indigo-500/15 border border-indigo-500/35 text-indigo-400">
               <i data-lucide="image" class="w-4 h-4"></i>
             </div>
             <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-gray-500"></i>
           </div>
           <div>
             <h3 class="text-xs sm:text-sm font-bold text-white">Galeri Foto</h3>
-            <p class="text-[10px] sm:text-xs text-gray-400 mt-0.5">100 Foto Kenangan</p>
+            <p class="text-[10px] sm:text-xs text-gray-400 mt-0.5">Memory Reel & Swipe</p>
           </div>
         </div>
 
-        <a href="https://www.tiktok.com/@mipa2.archive?_r=1&_t=ZS-99Hhe1cQnMD" target="_blank" rel="noopener noreferrer" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative border-cyan-500/20">
+        <div onclick="switchMainTab('pesan')" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative border-blue-500/25">
           <div class="flex items-start justify-between mb-2">
-            <div class="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+            <div class="p-2 rounded-lg bg-blue-500/15 border border-blue-500/35 text-blue-300">
+              <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+            </div>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-gray-500"></i>
+          </div>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-white">Kesan & Pesan</h3>
+            <p class="text-[10px] sm:text-xs text-gray-400 mt-0.5">Tulis & Ekspor Backup</p>
+          </div>
+        </div>
+
+        <a href="https://www.tiktok.com/@mipa2.archive?_r=1&_t=ZS-99Hhe1cQnMD" target="_blank" rel="noopener noreferrer" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative border-cyan-500/25">
+          <div class="flex items-start justify-between mb-2">
+            <div class="p-2 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-400">
               <i data-lucide="video" class="w-4 h-4"></i>
             </div>
             <i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-500"></i>
@@ -331,9 +550,9 @@
           </div>
         </a>
 
-        <a href="https://www.instagram.com/ofc.12ipa2_?igsi=eWJrOXFqNXpibnV" target="_blank" rel="noopener noreferrer" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative border-pink-500/20">
+        <a href="https://www.instagram.com/ofc.12ipa2_?igsi=eWJrOXFqNXpibnV" target="_blank" rel="noopener noreferrer" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative border-sky-500/25">
           <div class="flex items-start justify-between mb-2">
-            <div class="p-2 rounded-lg bg-pink-500/10 border border-pink-500/30 text-pink-400">
+            <div class="p-2 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-400">
               <i data-lucide="instagram" class="w-4 h-4"></i>
             </div>
             <i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-500"></i>
@@ -344,9 +563,9 @@
           </div>
         </a>
 
-        <a href="https://open.spotify.com/playlist/0QvfcK1Dw1NsBMXG7aHtxO?si=qyvYz2MiSCauiw6SEGqWGw" target="_blank" rel="noopener noreferrer" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative border-emerald-500/20">
+        <a href="https://open.spotify.com/playlist/0QvfcK1Dw1NsBMXG7aHtxO?si=qyvYz2MiSCauiw6SEGqWGw" target="_blank" rel="noopener noreferrer" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative border-emerald-500/25">
           <div class="flex items-start justify-between mb-2">
-            <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+            <div class="p-2 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400">
               <i data-lucide="music" class="w-4 h-4"></i>
             </div>
             <i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-500"></i>
@@ -357,9 +576,9 @@
           </div>
         </a>
 
-        <a href="https://ezraleorenza98-debug.github.io/XII-2-/" target="_blank" rel="noopener noreferrer" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative border-purple-500/20">
+        <a href="https://ezraleorenza98-debug.github.io/XII-2-/" target="_blank" rel="noopener noreferrer" class="nexus-card p-3.5 rounded-xl flex flex-col justify-between cursor-pointer active:scale-95 transition group relative border-blue-500/25">
           <div class="flex items-start justify-between mb-2">
-            <div class="p-2 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-400">
+            <div class="p-2 rounded-lg bg-blue-500/15 border border-blue-500/35 text-blue-400">
               <i data-lucide="globe" class="w-4 h-4"></i>
             </div>
             <i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-500"></i>
@@ -372,21 +591,34 @@
       </div>
     </div>
 
-    <!-- VIEW DAFTAR SISWA -->
+    <!-- VIEW DAFTAR SISWA (SEARCH, FILTER, TAP PROFIL) -->
     <div id="viewNamaSiswa" class="tab-view hidden space-y-3">
       <div class="flex items-center justify-between pb-1">
-        <button onclick="switchMainTab('all')" class="text-xs text-red-400 font-bold flex items-center gap-1 active:scale-95 transition">
+        <button onclick="switchMainTab('all')" class="text-xs text-blue-400 font-bold flex items-center gap-1 active:scale-95 transition">
           <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Menu
         </button>
-        <span class="text-xs text-gray-400">Total: 32 Siswa</span>
+        <span id="studentCountLabel" class="text-xs text-gray-400">Menampilkan: 32 Siswa</span>
       </div>
+
+      <div class="nexus-card p-3 rounded-xl border border-white/10 flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="studentSearchInput" oninput="filterStudents()" type="text" placeholder="Cari nama atau NIS (tap kartu untuk profil)..." class="w-full bg-black/50 border border-white/10 rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60">
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="genderAll" onclick="setGenderFilter('ALL')" class="gender-btn px-3 py-2 rounded-lg bg-blue-600 text-white text-[11px] font-bold transition">Semua</button>
+          <button id="genderL" onclick="setGenderFilter('L')" class="gender-btn px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-gray-300 text-[11px] font-semibold transition">L</button>
+          <button id="genderP" onclick="setGenderFilter('P')" class="gender-btn px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-gray-300 text-[11px] font-semibold transition">P</button>
+        </div>
+      </div>
+
       <div id="studentListContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
     </div>
 
     <!-- VIEW JADWAL MAPEL -->
     <div id="viewJadwalMapel" class="tab-view hidden space-y-3">
       <div class="flex items-center justify-between pb-1">
-        <button onclick="switchMainTab('all')" class="text-xs text-red-400 font-bold flex items-center gap-1 active:scale-95 transition">
+        <button onclick="switchMainTab('all')" class="text-xs text-blue-400 font-bold flex items-center gap-1 active:scale-95 transition">
           <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Menu
         </button>
         <span class="text-xs text-gray-400">XII.2 MIPA • Senin - Jumat</span>
@@ -397,7 +629,7 @@
     <!-- VIEW JADWAL PIKET -->
     <div id="viewJadwalPiket" class="tab-view hidden space-y-3">
       <div class="flex items-center justify-between pb-1">
-        <button onclick="switchMainTab('all')" class="text-xs text-red-400 font-bold flex items-center gap-1 active:scale-95 transition">
+        <button onclick="switchMainTab('all')" class="text-xs text-blue-400 font-bold flex items-center gap-1 active:scale-95 transition">
           <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Menu
         </button>
         <span class="text-xs text-gray-400">Piket Kebersihan • Harian</span>
@@ -405,38 +637,173 @@
       <div id="piketContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </div>
 
-    <!-- VIEW GALERI FOTO KENANGAN -->
+    <!-- VIEW GALERI FOTO KENANGAN (PAGINATION + MEMORY REEL) -->
     <div id="viewGaleri" class="tab-view hidden space-y-3">
-      <div class="flex items-center justify-between pb-1">
-        <button onclick="switchMainTab('all')" class="text-xs text-red-400 font-bold flex items-center gap-1 active:scale-95 transition">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+        <button onclick="switchMainTab('all')" class="text-xs text-blue-400 font-bold flex items-center gap-1 active:scale-95 transition">
           <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Menu
         </button>
-        <span class="text-xs text-gray-400">Total: 100 Foto (Landscape)</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="startMemoryReel()" class="px-3 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-bold flex items-center gap-1 shadow shadow-blue-600/30 active:scale-95 transition">
+            <i data-lucide="play" class="w-3 h-3"></i> Play Kenangan
+          </button>
+          <span id="galleryCountLabel" class="text-xs text-gray-400">20 / 100 Foto</span>
+          <button id="toggleAllPhotosBtn" onclick="toggleShowAllPhotos()" class="px-2.5 py-1 rounded-lg nexus-card text-[10px] font-bold text-blue-400 border border-blue-500/30 hover:bg-blue-500/10 transition">
+            Tampilkan Semua
+          </button>
+        </div>
       </div>
+
       <div id="galleryPhotoGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+
+      <div id="loadMoreGalleryWrap" class="flex justify-center pt-2">
+        <button onclick="loadMorePhotos()" class="px-5 py-2.5 rounded-xl bg-blue-600/90 hover:bg-blue-600 text-white text-xs font-bold shadow-lg shadow-blue-600/20 active:scale-95 transition flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Muat 20 Foto Berikutnya
+        </button>
+      </div>
     </div>
+
+    <!-- VIEW KESAN & PESAN (LOCALSTORAGE + EKSPOR BACKUP) -->
+    <div id="viewPesan" class="tab-view hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+        <button onclick="switchMainTab('all')" class="text-xs text-blue-400 font-bold flex items-center gap-1 active:scale-95 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Menu
+        </button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="copyAllNotes()" class="px-2.5 py-1 rounded-lg nexus-card text-[10px] font-bold text-cyan-300 border border-cyan-500/30 flex items-center gap-1 hover:bg-cyan-500/10 transition">
+            <i data-lucide="copy" class="w-3 h-3"></i> Copy Semua
+          </button>
+          <button onclick="exportNotesTxt()" class="px-2.5 py-1 rounded-lg nexus-card text-[10px] font-bold text-blue-300 border border-blue-500/30 flex items-center gap-1 hover:bg-blue-500/10 transition">
+            <i data-lucide="download" class="w-3 h-3"></i> Backup .TXT
+          </button>
+        </div>
+      </div>
+
+      <div class="nexus-card p-4 rounded-xl border border-blue-500/30 space-y-3">
+        <h3 class="text-xs font-extrabold text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
+          <i data-lucide="pen-line" class="w-4 h-4"></i> Tulis Kesan & Pesan
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="noteSenderInput" type="text" placeholder="Nama kamu..." class="sm:col-span-1 bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60">
+          <input id="noteMessageInput" type="text" placeholder="Tulis pesan (bisa pakai [Nama] untuk tag teman)..." class="sm:col-span-2 bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/60">
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] text-gray-400">Tersimpan lokal di perangkat</span>
+          <button onclick="addFarewellNote()" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i> Simpan Catatan
+          </button>
+        </div>
+      </div>
+
+      <div id="notesListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="pt-4 pb-2 text-center text-[10px] text-gray-500 font-mono space-y-0.5">
+      <p class="text-cyan-400 font-bold hud-tag">SYS.HUB // XII MIPA 2 • SMA NEGERI 1 BODEH</p>
+      <p>Built by EZRA LEORENZA GEMA ADZANSYAH</p>
+    </footer>
 
   </main>
 
-  <!-- MODAL PREVIEW FOTO GALERI -->
-  <div id="singleImgModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[60] hidden flex items-center justify-center p-4">
-    <div class="nexus-card rounded-2xl border border-red-500/40 p-4 max-w-lg w-full relative space-y-3">
-      <button onclick="closeSingleImgModal()" class="absolute top-3 right-3 p-1.5 rounded-full bg-black/60 text-white border border-white/20 active:scale-95 transition">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
+  <!-- BOTTOM SHEET PROFIL SISWA -->
+  <div id="studentProfileModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[65] hidden flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeStudentProfile()">
+    <div class="nexus-card rounded-t-2xl sm:rounded-2xl border border-blue-500/40 p-5 w-full max-w-md space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="profileAvatar" class="w-12 h-12 rounded-xl bg-blue-600/25 border border-blue-500/40 text-blue-300 font-extrabold text-base flex items-center justify-center shrink-0">01</div>
+          <div>
+            <h3 id="profileName" class="text-sm font-extrabold text-white">NAMA SISWA</h3>
+            <p id="profileMeta" class="text-xs text-cyan-300 font-mono">NIS: 0000 • Laki-Laki</p>
+          </div>
+        </div>
+        <button onclick="closeStudentProfile()" class="p-1.5 rounded-full bg-black/60 text-white border border-white/15 active:scale-95 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
 
-      <img id="singleImgSrc" src="" onerror="this.src='https://via.placeholder.com/600x337/180c10/ef4444?text=Gambar+Tidak+Ditemukan'" class="w-full rounded-xl object-cover aspect-video border border-white/10" alt="Preview Foto">
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="bg-black/40 border border-white/10 rounded-xl p-3">
+          <p class="text-[10px] text-gray-400 uppercase font-bold">Sekolah</p>
+          <p class="text-white font-bold mt-0.5">SMA NEGERI 1 BODEH</p>
+        </div>
+        <div class="bg-black/40 border border-white/10 rounded-xl p-3">
+          <p class="text-[10px] text-gray-400 uppercase font-bold">Jadwal Piket</p>
+          <p id="profilePiketDay" class="text-blue-400 font-bold mt-0.5">-</p>
+        </div>
+      </div>
 
-      <div>
-        <h3 id="singleImgTitle" class="text-sm font-bold text-white"></h3>
-        <p id="singleImgCap" class="text-xs text-red-400 font-medium mt-0.5"></p>
+      <div class="flex items-center gap-2">
+        <button id="copyNisBtn" onclick="copyCurrentProfileNis()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin NIS
+        </button>
+        <button onclick="jumpToStudentNotes()" class="flex-1 py-2.5 rounded-xl bg-black/60 border border-blue-500/40 text-blue-300 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Tulis Pesan
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- MODAL PREVIEW FOTO GALERI (SWIPE + PREV/NEXT + MEMORY REEL + DOWNLOAD) -->
+  <div id="singleImgModal" class="fixed inset-0 bg-black/92 backdrop-blur-md z-[60] hidden flex items-center justify-center p-4">
+    <div id="modalTouchArea" class="nexus-card rounded-2xl border border-blue-500/40 p-4 max-w-lg w-full relative space-y-3">
+      <button onclick="closeSingleImgModal()" class="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-black/70 text-white border border-white/20 active:scale-95 transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="relative overflow-hidden rounded-xl border border-white/10 bg-slate-950">
+        <img id="singleImgSrc" src="" onerror="this.src='https://via.placeholder.com/600x337/0c1527/3b82f6?text=Gambar+Tidak+Ditemukan'" class="w-full object-cover aspect-video fade-photo" alt="Preview Foto">
+        
+        <button onclick="navigatePhoto(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 text-white border border-white/20 hover:border-blue-500 active:scale-95 transition" title="Foto Sebelumnya">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <button onclick="navigatePhoto(1)" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 text-white border border-white/20 hover:border-blue-500 active:scale-95 transition" title="Foto Berikutnya">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+
+        <!-- PROGRESS BAR MEMORY REEL -->
+        <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
+          <div id="reelProgressBar" class="h-full bg-blue-500 w-0"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 id="singleImgTitle" class="text-sm font-bold text-white"></h3>
+          <p id="singleImgCap" class="text-xs text-cyan-300 font-medium mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="reelToggleBtn" onclick="toggleMemoryReel()" class="px-3 py-2 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 text-xs font-bold flex items-center gap-1 hover:bg-blue-600 hover:text-white active:scale-95 transition">
+            <i id="reelToggleIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span id="reelToggleText">Auto</span>
+          </button>
+          <a id="singleImgDownload" href="#" download class="px-3 py-2 rounded-lg bg-cyan-600/20 border border-cyan-500/40 text-cyan-300 text-xs font-bold flex items-center gap-1 hover:bg-cyan-600 hover:text-white active:scale-95 transition shrink-0">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastMsg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-2 rounded-full bg-blue-600 text-white text-xs font-bold shadow-lg shadow-blue-600/30"></div>
+
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   
   <script>
+    // ====== CONFIG MUDAH DIEDIT ======
+    const CONFIG = {
+      schoolName: 'SMA NEGERI 1 BODEH',
+      graduationDate: '2027-05-03T08:00:00+07:00',
+      reelIntervalMs: 3500,
+      photoTotal: 100,
+      photoFolder: 'foto',
+      photoPrefix: 'foto',
+      photoExt: 'jpg',
+      heroPhoto: 'banner.jpg',
+      heroPhotoFallback: 'foto/foto2.jpg'
+    };
+
     const dayNamesIndo = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const monthNamesIndo = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -461,7 +828,7 @@
       { nis: '3709', name: 'LINTANG AYU RAMADHANI', gender: 'P' },
       { nis: '3710', name: 'MIFTAHUL KHUSNA', gender: 'P' },
       { nis: '3870', name: 'MUHAMAD NUZUL ZAIDAN', gender: 'L' },
-      { nis: '3642', name: 'NISRINA \'AFIFAH MAYCHA FAIRUZ', gender: 'P' },
+      { nis: '3642', name: "NISRINA 'AFIFAH MAYCHA FAIRUZ", gender: 'P' },
       { nis: '3717', name: 'RAFIQ FADHEL HAFRICK', gender: 'L' },
       { nis: '3719', name: 'RIZKI BUDI PRATOMO', gender: 'L' },
       { nis: '3789', name: 'RYUZI MAHESWARA', gender: 'L' },
@@ -477,7 +844,7 @@
 
     const students = studentsData.map((s, i) => {
       const id = i + 1;
-      const formattedId = id < 10 ? '0' + id : id;
+      const formattedId = id < 10 ? '0' + id : String(id);
       return {
         id: id,
         formattedId: formattedId,
@@ -487,14 +854,18 @@
       };
     });
 
-    const galleryPhotos = Array.from({ length: 100 }, (_, i) => {
+    const galleryPhotos = Array.from({ length: CONFIG.photoTotal }, (_, i) => {
       const id = i + 1;
-      const formattedId = id < 10 ? '0' + id : `${id}`;
+      const formattedId = id < 10 ? '0' + id : String(id);
+      const path = CONFIG.photoFolder
+        ? `${CONFIG.photoFolder}/${CONFIG.photoPrefix}${id}.${CONFIG.photoExt}`
+        : `${CONFIG.photoPrefix}${id}.${CONFIG.photoExt}`;
       return {
-        id: id,
-        formattedId: formattedId,
+        id,
+        formattedId,
         title: `Foto Kenangan #${formattedId}`,
-        image: `foto/foto${id}.jpg`
+        image: path,
+        fallback: `${CONFIG.photoPrefix}${id}.${CONFIG.photoExt}`
       };
     });
 
@@ -542,17 +913,146 @@
       { hari: 'Jumat', anggota: ['Hildan', 'Ryuzi', 'Febrian', 'Gadis', 'Miftahul. H', 'Salsa'] }
     ];
 
+    // STATE
+    let currentGenderFilter = 'ALL';
+    let currentPhotoIndex = 0;
+    let visiblePhotoCount = 20;
+    let reelTimer = null;
+    let activeProfileStudent = null;
+    let touchStartX = 0;
+    const defaultNotes = [
+      { sender: 'Ezra', message: 'Terima kasih 3 tahun penuh cerita di XII MIPA 2 SMA NEGERI 1 BODEH. Sukses terus buat kita semua!', date: 'Arsip Kelas' }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.innerText = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function initParticles() {
+      const canvas = document.getElementById('bgParticles');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w, h, particles;
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(36, Math.floor((w * h) / 28000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.6 + 0.5,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: (Math.random() - 0.5) * 0.25,
+          a: Math.random() * 0.45 + 0.15
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(0, 240, 255, ${p.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      draw();
+    }
+
     function detectDeviceOS() {
       const userAgent = navigator.userAgent || navigator.vendor || window.opera;
       const deviceEl = document.getElementById('deviceDetect');
-      
       if (/android/i.test(userAgent)) {
-        deviceEl.innerText = "Android Device";
+        deviceEl.innerText = "Android";
       } else if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
         deviceEl.innerText = "iPhone (iOS)";
       } else {
-        deviceEl.innerText = "Android / iPhone";
+        deviceEl.innerText = "Desktop / Web";
       }
+    }
+
+    let musicUnlocked = false;
+    function syncMusicUI(isPlaying) {
+      const btn = document.getElementById('musicToggleBtn');
+      const icon = document.getElementById('musicToggleIcon');
+      const text = document.getElementById('musicToggleText');
+      if (!btn || !icon || !text) return;
+      if (isPlaying) {
+        btn.classList.add('music-playing');
+        icon.setAttribute('data-lucide', 'volume-2');
+        text.innerText = 'Lagu Aktif';
+      } else {
+        btn.classList.remove('music-playing');
+        icon.setAttribute('data-lucide', 'music');
+        text.innerText = 'Lagu Kenangan';
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function playKenanganMusic(notify = false) {
+      const audio = document.getElementById('bgMusic');
+      if (!audio) return;
+      audio.volume = 0.7;
+      audio.play().then(() => {
+        musicUnlocked = true;
+        syncMusicUI(true);
+        if (notify) showToast('Lagu Kenangan diputar');
+      }).catch(() => {
+        syncMusicUI(false);
+      });
+    }
+
+    function toggleKenanganMusic() {
+      const audio = document.getElementById('bgMusic');
+      if (!audio) return;
+      if (audio.paused) {
+        playKenanganMusic(true);
+      } else {
+        audio.pause();
+        syncMusicUI(false);
+        showToast('Lagu Kenangan dijeda');
+      }
+    }
+
+    function updateCountdown() {
+      const target = new Date(CONFIG.graduationDate).getTime();
+      const now = Date.now();
+      const diff = target - now;
+      const el = document.getElementById('countdownText');
+      if (!el) return;
+      if (diff <= 0) {
+        el.innerText = 'ALUMNI';
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      el.innerText = `H-${days} Hari`;
+    }
+
+    function updateSchoolSlotBadge(now) {
+      const badge = document.getElementById('liveSlotBadge');
+      if (!badge) return;
+      const day = now.getDay();
+      if (day === 0 || day === 6) {
+        badge.innerText = 'Hari Libur';
+        return;
+      }
+      const mins = now.getHours() * 60 + now.getMinutes();
+      if (mins < 420) badge.innerText = 'Belum Masuk';
+      else if (mins >= 420 && mins < 570) badge.innerText = 'Sesi Pagi';
+      else if (mins >= 570 && mins < 585) badge.innerText = 'Istirahat 1';
+      else if (mins >= 585 && mins < 720) badge.innerText = 'Sesi Siang';
+      else if (mins >= 720 && mins < 750) badge.innerText = 'Ishoma';
+      else if (mins >= 750 && mins < 930) badge.innerText = 'Sesi Sore';
+      else badge.innerText = 'Pulang Sekolah';
     }
 
     function updateLiveClock() {
@@ -560,7 +1060,6 @@
       const hours = String(now.getHours()).padStart(2, '0');
       const minutes = String(now.getMinutes()).padStart(2, '0');
       const seconds = String(now.getSeconds()).padStart(2, '0');
-      
       const dayName = dayNamesIndo[now.getDay()];
       const dayNum = now.getDate();
       const monthName = monthNamesIndo[now.getMonth()];
@@ -569,80 +1068,334 @@
       document.getElementById('liveClock').innerText = `${hours}:${minutes}:${seconds}`;
       document.getElementById('liveDate').innerText = `${dayName}, ${dayNum} ${monthName} ${year}`;
       document.getElementById('liveTodayStatus').innerText = `Jadwal Otomatis: ${dayName}`;
+      updateSchoolSlotBadge(now);
     }
 
-    // FUNGSI TOGGLE DROPDOWN JADWAL OTOMATIS
     function toggleScheduleDropdown() {
       const dropdown = document.getElementById('todayScheduleDropdown');
       const icon = document.getElementById('toggleArrowIcon');
-
       if (dropdown.classList.contains('hidden')) {
         dropdown.classList.remove('hidden');
-        icon.style.transform = 'rotate(180deg)'; // Panah berubah menghadap ke atas (↑)
+        icon.style.transform = 'rotate(180deg)';
       } else {
         dropdown.classList.add('hidden');
-        icon.style.transform = 'rotate(0deg)'; // Panah kembali ke bawah (↓)
+        icon.style.transform = 'rotate(0deg)';
       }
     }
 
-    function openSingleImg(src, title, cap) {
-      document.getElementById('singleImgSrc').src = src;
-      document.getElementById('singleImgTitle').innerText = title;
-      document.getElementById('singleImgCap').innerText = cap;
+    function findStudentPiketDay(studentName) {
+      const upper = studentName.toUpperCase();
+      for (const p of schedulePiket) {
+        const found = p.anggota.some(a => {
+          const clean = a.replace(/\(.*?\)/g, '').replace(/[^\w\s.]/g, '').trim().split(' ')[0].toUpperCase();
+          return clean.length >= 3 && upper.includes(clean);
+        });
+        if (found) return p.hari;
+      }
+      return 'Cek Jadwal Piket';
+    }
+
+    function openStudentProfile(id) {
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      activeProfileStudent = s;
+      document.getElementById('profileAvatar').innerText = s.formattedId;
+      document.getElementById('profileName').innerText = s.studentName;
+      document.getElementById('profileMeta').innerText = `NIS: ${s.nis} • ${s.gender === 'L' ? 'Laki-Laki' : 'Perempuan'}`;
+      document.getElementById('profilePiketDay').innerText = findStudentPiketDay(s.studentName);
+      document.getElementById('studentProfileModal').classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeStudentProfile() {
+      document.getElementById('studentProfileModal').classList.add('hidden');
+    }
+
+    function copyCurrentProfileNis() {
+      if (!activeProfileStudent) return;
+      navigator.clipboard?.writeText(activeProfileStudent.nis).catch(() => {});
+      showToast(`NIS ${activeProfileStudent.nis} disalin!`);
+    }
+
+    function jumpToStudentNotes() {
+      if (!activeProfileStudent) return;
+      const firstName = activeProfileStudent.studentName.split(' ')[0];
+      closeStudentProfile();
+      switchMainTab('pesan');
+      const msgEl = document.getElementById('noteMessageInput');
+      msgEl.value = `[${firstName}] `;
+      msgEl.focus();
+    }
+
+    function preloadPhoto(idx) {
+      const target = galleryPhotos[(idx + galleryPhotos.length) % galleryPhotos.length];
+      if (!target) return;
+      const img = new Image();
+      img.src = target.image;
+    }
+
+    function openSingleImgByIndex(index) {
+      currentPhotoIndex = index;
+      const p = galleryPhotos[currentPhotoIndex];
+      const imgEl = document.getElementById('singleImgSrc');
+      imgEl.style.opacity = '0.35';
+      setTimeout(() => {
+        imgEl.onerror = () => {
+          imgEl.onerror = () => {
+            imgEl.src = 'https://via.placeholder.com/600x337/0c1527/3b82f6?text=Gambar+Tidak+Ditemukan';
+          };
+          imgEl.src = p.fallback;
+        };
+        imgEl.src = p.image;
+        imgEl.style.opacity = '1';
+      }, 90);
+      document.getElementById('singleImgTitle').innerText = p.title;
+      document.getElementById('singleImgCap').innerText = `XII.2 MIPA • ${CONFIG.schoolName} (${currentPhotoIndex + 1}/${galleryPhotos.length})`;
+      document.getElementById('singleImgDownload').href = p.image;
+      document.getElementById('singleImgDownload').setAttribute('download', `SMAN1BODEH-XII2-${CONFIG.photoPrefix}${p.id}.${CONFIG.photoExt}`);
       document.getElementById('singleImgModal').classList.remove('hidden');
+      preloadPhoto(currentPhotoIndex + 1);
+      preloadPhoto(currentPhotoIndex - 1);
+    }
+
+    function navigatePhoto(step) {
+      const nextIndex = (currentPhotoIndex + step + galleryPhotos.length) % galleryPhotos.length;
+      openSingleImgByIndex(nextIndex);
+      if (reelTimer) restartProgressBar();
+    }
+
+    function restartProgressBar() {
+      const bar = document.getElementById('reelProgressBar');
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      void bar.offsetWidth;
+      bar.style.transition = `width ${CONFIG.reelIntervalMs}ms linear`;
+      bar.style.width = '100%';
+    }
+
+    function startMemoryReel() {
+      openSingleImgByIndex(currentPhotoIndex || 0);
+      if (!reelTimer) toggleMemoryReel();
+    }
+
+    function stopMemoryReel() {
+      if (reelTimer) {
+        clearInterval(reelTimer);
+        reelTimer = null;
+      }
+      const bar = document.getElementById('reelProgressBar');
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      document.getElementById('reelToggleIcon').setAttribute('data-lucide', 'play');
+      document.getElementById('reelToggleText').innerText = 'Auto';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function toggleMemoryReel() {
+      if (reelTimer) {
+        stopMemoryReel();
+        return;
+      }
+      document.getElementById('reelToggleIcon').setAttribute('data-lucide', 'pause');
+      document.getElementById('reelToggleText').innerText = 'Stop';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      restartProgressBar();
+      reelTimer = setInterval(() => {
+        navigatePhoto(1);
+      }, CONFIG.reelIntervalMs);
     }
 
     function closeSingleImgModal() {
+      stopMemoryReel();
       document.getElementById('singleImgModal').classList.add('hidden');
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryPhotoGrid');
+      const slice = galleryPhotos.slice(0, visiblePhotoCount);
+      grid.innerHTML = slice.map((p, idx) => `
+        <div onclick="openSingleImgByIndex(${idx})" class="nexus-card p-1.5 rounded-xl border border-white/10 active:scale-95 cursor-pointer group transition">
+          <div class="aspect-video w-full rounded-lg overflow-hidden bg-slate-950 relative">
+            <img src="${p.image}" onerror="this.onerror=function(){this.src='https://via.placeholder.com/300x169/0c1527/3b82f6?text=${CONFIG.photoPrefix}${p.id}.${CONFIG.photoExt}';};this.src='${p.fallback}';" class="w-full h-full object-cover" loading="lazy" alt="${p.title}">
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 text-blue-300 text-[8px] font-bold border border-blue-500/30">#${p.formattedId}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('galleryCountLabel').innerText = `${slice.length} / ${galleryPhotos.length} Foto`;
+      const loadMoreWrap = document.getElementById('loadMoreGalleryWrap');
+      const toggleBtn = document.getElementById('toggleAllPhotosBtn');
+
+      if (visiblePhotoCount >= galleryPhotos.length) {
+        loadMoreWrap.classList.add('hidden');
+        toggleBtn.innerText = 'Ringkas (20)';
+      } else {
+        loadMoreWrap.classList.remove('hidden');
+        toggleBtn.innerText = 'Tampilkan Semua';
+      }
+    }
+
+    function loadMorePhotos() {
+      visiblePhotoCount = Math.min(visiblePhotoCount + 20, galleryPhotos.length);
+      renderGallery();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function toggleShowAllPhotos() {
+      visiblePhotoCount = visiblePhotoCount >= galleryPhotos.length ? 20 : galleryPhotos.length;
+      renderGallery();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function setGenderFilter(gender) {
+      currentGenderFilter = gender;
+      document.querySelectorAll('.gender-btn').forEach(btn => {
+        btn.className = "gender-btn px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-gray-300 text-[11px] font-semibold transition";
+      });
+      const activeId = gender === 'ALL' ? 'genderAll' : (gender === 'L' ? 'genderL' : 'genderP');
+      document.getElementById(activeId).className = "gender-btn px-3 py-2 rounded-lg bg-blue-600 text-white text-[11px] font-bold transition";
+      filterStudents();
+    }
+
+    function filterStudents() {
+      const q = (document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
+      const filtered = students.filter(s => {
+        const matchGender = currentGenderFilter === 'ALL' || s.gender === currentGenderFilter;
+        const matchQuery = s.studentName.toLowerCase().includes(q) || s.nis.toLowerCase().includes(q);
+        return matchGender && matchQuery;
+      });
+      document.getElementById('studentCountLabel').innerText = `Menampilkan: ${filtered.length} Siswa`;
+      const container = document.getElementById('studentListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full nexus-card p-6 rounded-xl text-center text-xs text-gray-400">Tidak ada siswa yang cocok dengan pencarian.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(s => `
+        <div onclick="openStudentProfile(${s.id})" class="nexus-card p-2.5 rounded-xl border border-white/10 flex items-center justify-between cursor-pointer active:scale-95 transition">
+          <div class="flex items-center space-x-2.5 overflow-hidden">
+            <div class="w-8 h-8 rounded-lg bg-blue-950/70 border border-blue-500/35 text-blue-300 font-extrabold text-xs flex items-center justify-center shrink-0">
+              ${s.formattedId}
+            </div>
+            <div class="overflow-hidden">
+              <h4 class="text-xs font-bold text-white truncate">${s.studentName}</h4>
+              <p class="text-[10px] text-gray-400 truncate">NIS: ${s.nis} • Tap Profil</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${s.gender === 'L' ? 'bg-blue-950/70 text-blue-300 border-blue-500/35' : 'bg-cyan-950/70 text-cyan-300 border-cyan-500/35'}">
+            ${s.gender === 'L' ? 'L' : 'P'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function loadFarewellNotes() {
+      try {
+        const raw = localStorage.getItem('xii_mipa2_notes_sman1bodeh');
+        return raw ? JSON.parse(raw) : defaultNotes;
+      } catch {
+        return defaultNotes;
+      }
+    }
+
+    function renderFarewellNotes() {
+      const notes = loadFarewellNotes();
+      const container = document.getElementById('notesListContainer');
+      container.innerHTML = notes.map(n => `
+        <div class="nexus-card p-3.5 rounded-xl border border-white/10 flex flex-col justify-between gap-2">
+          <p class="text-xs text-gray-200 leading-relaxed">"${n.message}"</p>
+          <div class="flex items-center justify-between text-[10px] border-t border-white/5 pt-2">
+            <span class="font-bold text-blue-400">— ${n.sender}</span>
+            <span class="text-gray-500">${n.date}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addFarewellNote() {
+      const senderEl = document.getElementById('noteSenderInput');
+      const msgEl = document.getElementById('noteMessageInput');
+      const sender = senderEl.value.trim();
+      const message = msgEl.value.trim();
+      if (!sender || !message) {
+        showToast('Isi nama dan pesan dulu.');
+        return;
+      }
+      const notes = loadFarewellNotes();
+      const now = new Date();
+      const dateStr = `${now.getDate()} ${monthNamesIndo[now.getMonth()]} ${now.getFullYear()}`;
+      notes.unshift({ sender, message, date: dateStr });
+      try {
+        localStorage.setItem('xii_mipa2_notes_sman1bodeh', JSON.stringify(notes));
+      } catch {}
+      senderEl.value = '';
+      msgEl.value = '';
+      renderFarewellNotes();
+      showToast('Catatan tersimpan!');
+    }
+
+    function buildNotesPlainText() {
+      const notes = loadFarewellNotes();
+      const header = `ARSIP KESAN & PESAN XII MIPA 2 - ${CONFIG.schoolName}\n` + '='.repeat(48) + '\n\n';
+      return header + notes.map(n => `"${n.message}"\n— ${n.sender} (${n.date})\n`).join('\n');
+    }
+
+    function copyAllNotes() {
+      navigator.clipboard?.writeText(buildNotesPlainText()).catch(() => {});
+      showToast('Semua pesan disalin!');
+    }
+
+    function exportNotesTxt() {
+      const blob = new Blob([buildNotesPlainText()], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kesan-pesan-XII-MIPA2-SMAN1BODEH.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup .TXT diunduh!');
     }
 
     function switchMainTab(targetTab) {
       document.getElementById('viewHomeGrid').classList.add('hidden');
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
 
-      const filterBtns = document.querySelectorAll('.filter-btn');
-      filterBtns.forEach(btn => {
-        btn.className = "filter-btn px-4 py-2 rounded-full nexus-card text-gray-400 hover:text-white font-medium text-xs flex items-center space-x-1.5 whitespace-nowrap transition";
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = "filter-btn px-2 py-2.5 hud-clip-sm nexus-card text-cyan-100/80 hover:text-cyan-300 font-medium text-[11px] hud-mono flex items-center justify-center space-x-1 transition";
       });
 
-      if (targetTab === 'all') {
-        document.getElementById('viewHomeGrid').classList.remove('hidden');
-        document.getElementById('filterAll').className = "filter-btn px-4 py-2 rounded-full bg-red-600 text-white font-bold text-xs flex items-center space-x-1.5 whitespace-nowrap shadow-md shadow-red-600/30 transition";
-      } else if (targetTab === 'namasiswa') {
-        document.getElementById('viewNamaSiswa').classList.remove('hidden');
-        document.getElementById('filterSiswa').className = "filter-btn px-4 py-2 rounded-full bg-red-600 text-white font-bold text-xs flex items-center space-x-1.5 whitespace-nowrap shadow-md shadow-red-600/30 transition";
-      } else if (targetTab === 'jadwalmapel') {
-        document.getElementById('viewJadwalMapel').classList.remove('hidden');
-        document.getElementById('filterMapel').className = "filter-btn px-4 py-2 rounded-full bg-red-600 text-white font-bold text-xs flex items-center space-x-1.5 whitespace-nowrap shadow-md shadow-red-600/30 transition";
-      } else if (targetTab === 'jadwalpiket') {
-        document.getElementById('viewJadwalPiket').classList.remove('hidden');
-        document.getElementById('filterPiket').className = "filter-btn px-4 py-2 rounded-full bg-red-600 text-white font-bold text-xs flex items-center space-x-1.5 whitespace-nowrap shadow-md shadow-red-600/30 transition";
-      } else if (targetTab === 'galeri') {
-        document.getElementById('viewGaleri').classList.remove('hidden');
-        document.getElementById('filterGaleri').className = "filter-btn px-4 py-2 rounded-full bg-red-600 text-white font-bold text-xs flex items-center space-x-1.5 whitespace-nowrap shadow-md shadow-red-600/30 transition";
+      const activeClass = "filter-btn px-2 py-2.5 hud-clip-sm bg-cyan-500 text-slate-950 font-extrabold text-[11px] hud-mono flex items-center justify-center space-x-1 shadow-[0_0_16px_rgba(0,240,255,0.45)] transition";
+      const map = {
+        all: ['viewHomeGrid', 'filterAll'],
+        namasiswa: ['viewNamaSiswa', 'filterSiswa'],
+        jadwalmapel: ['viewJadwalMapel', 'filterMapel'],
+        jadwalpiket: ['viewJadwalPiket', 'filterPiket'],
+        galeri: ['viewGaleri', 'filterGaleri'],
+        pesan: ['viewPesan', 'filterPesan']
+      };
+      if (map[targetTab]) {
+        document.getElementById(map[targetTab][0]).classList.remove('hidden');
+        document.getElementById(map[targetTab][1]).className = activeClass;
       }
 
       setTimeout(() => {
-        if (typeof lucide !== 'undefined') {
-          lucide.createIcons();
-        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
       }, 50);
     }
 
     function createMapelCardHtml(item, currentDayName) {
       const isToday = item.hari.toLowerCase() === currentDayName.toLowerCase();
       return `
-        <div class="w-full nexus-card rounded-xl p-3.5 border ${isToday ? 'border-red-500 ring-1 ring-red-500/30 bg-red-950/20' : 'border-white/10'} transition relative">
-          ${isToday ? `<span class="absolute -top-2 right-2.5 bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">HARI INI</span>` : ''}
+        <div class="w-full nexus-card rounded-xl p-3.5 border ${isToday ? 'border-blue-500 ring-1 ring-blue-500/30 bg-blue-950/25' : 'border-white/10'} transition relative">
+          ${isToday ? `<span class="absolute -top-2 right-2.5 bg-blue-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">HARI INI</span>` : ''}
           <div class="flex items-center space-x-2 border-b border-white/10 pb-2 mb-2">
-            <i data-lucide="calendar" class="w-4 h-4 ${isToday ? 'text-red-400' : 'text-gray-400'}"></i>
-            <h3 class="text-xs font-extrabold ${isToday ? 'text-red-300' : 'text-white'}">${item.hari}</h3>
+            <i data-lucide="calendar" class="w-4 h-4 ${isToday ? 'text-blue-400' : 'text-gray-400'}"></i>
+            <h3 class="text-xs font-extrabold ${isToday ? 'text-blue-300' : 'text-white'}">${item.hari}</h3>
           </div>
           <div class="grid grid-cols-1 gap-1.5">
             ${item.mapel.map(m => `
               <div class="flex items-center justify-between text-xs text-gray-200 bg-black/40 p-2 rounded-lg border border-white/5">
                 <span class="font-semibold text-xs">${m.name}</span>
-                <span class="text-[9px] font-bold text-red-400 bg-red-950/80 border border-red-500/30 px-2 py-0.5 rounded">${m.duration}</span>
+                <span class="text-[9px] font-bold text-cyan-300 bg-blue-950/80 border border-blue-500/30 px-2 py-0.5 rounded">${m.duration}</span>
               </div>
             `).join('')}
           </div>
@@ -653,11 +1406,11 @@
     function createPiketCardHtml(item, currentDayName) {
       const isToday = item.hari.toLowerCase() === currentDayName.toLowerCase();
       return `
-        <div class="w-full nexus-card rounded-xl p-3.5 border ${isToday ? 'border-red-500 ring-1 ring-red-500/30 bg-red-950/20' : 'border-white/10'} transition relative">
-          ${isToday ? `<span class="absolute -top-2 right-2.5 bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">HARI INI</span>` : ''}
+        <div class="w-full nexus-card rounded-xl p-3.5 border ${isToday ? 'border-blue-500 ring-1 ring-blue-500/30 bg-blue-950/25' : 'border-white/10'} transition relative">
+          ${isToday ? `<span class="absolute -top-2 right-2.5 bg-blue-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">HARI INI</span>` : ''}
           <div class="flex items-center space-x-2 border-b border-white/10 pb-2 mb-2">
-            <i data-lucide="sparkles" class="w-4 h-4 ${isToday ? 'text-red-400' : 'text-gray-400'}"></i>
-            <h3 class="text-xs font-extrabold ${isToday ? 'text-red-300' : 'text-white'}">${item.hari}</h3>
+            <i data-lucide="sparkles" class="w-4 h-4 ${isToday ? 'text-blue-400' : 'text-gray-400'}"></i>
+            <h3 class="text-xs font-extrabold ${isToday ? 'text-blue-300' : 'text-white'}">${item.hari}</h3>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             ${item.anggota.map(nama => `
@@ -674,9 +1427,7 @@
       const now = new Date();
       const currentDayName = dayNamesIndo[now.getDay()];
 
-      // Render data untuk dropdown widget jam
       document.getElementById('todayDropdownTitle').innerText = `JADWAL HARI INI (${currentDayName.toUpperCase()})`;
-
       const todayMapelObj = scheduleMapel.find(m => m.hari.toLowerCase() === currentDayName.toLowerCase());
       const todayPiketObj = schedulePiket.find(p => p.hari.toLowerCase() === currentDayName.toLowerCase());
 
@@ -684,7 +1435,7 @@
         document.getElementById('todayMapelList').innerHTML = todayMapelObj.mapel.map(m => `
           <div class="flex items-center justify-between bg-white/5 p-1.5 rounded border border-white/5">
             <span class="text-gray-200 font-medium">${m.name}</span>
-            <span class="text-[10px] text-red-400 font-bold bg-red-950/60 px-1.5 py-0.5 rounded border border-red-500/30">${m.duration}</span>
+            <span class="text-[10px] text-cyan-300 font-bold bg-blue-950/60 px-1.5 py-0.5 rounded border border-blue-500/30">${m.duration}</span>
           </div>
         `).join('');
       } else {
@@ -701,66 +1452,67 @@
         document.getElementById('todayPiketList').innerHTML = `<p class="text-gray-400 italic text-[11px] col-span-2">Tidak ada jadwal piket hari ini (Libur).</p>`;
       }
 
-      document.getElementById('galleryPhotoGrid').innerHTML = galleryPhotos.map(p => `
-        <div onclick="openSingleImg('${p.image}', '${p.title}', 'Foto Kenangan XII.2 MIPA')" class="nexus-card p-1.5 rounded-xl border border-white/10 active:scale-95 cursor-pointer group transition">
-          <div class="aspect-video w-full rounded-lg overflow-hidden bg-slate-900 relative">
-            <img src="${p.image}" onerror="this.src='https://via.placeholder.com/300x169/180c10/ef4444?text=foto${p.id}.jpg'" class="w-full h-full object-cover" loading="lazy" alt="${p.title}">
-            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-red-400 text-[8px] font-bold border border-white/10">#${p.formattedId}</span>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('studentListContainer').innerHTML = students.map(s => `
-        <div class="nexus-card p-2.5 rounded-xl border border-white/10 flex items-center justify-between transition">
-          <div class="flex items-center space-x-2.5 overflow-hidden">
-            <div class="w-8 h-8 rounded-lg bg-red-950/60 border border-red-500/30 text-red-400 font-extrabold text-xs flex items-center justify-center shrink-0">
-              ${s.formattedId}
-            </div>
-            <div class="overflow-hidden">
-              <h4 class="text-xs font-bold text-white truncate">${s.studentName}</h4>
-              <p class="text-[10px] text-gray-400 truncate">NIS: ${s.nis}</p>
-            </div>
-          </div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${s.gender === 'L' ? 'bg-blue-950/60 text-blue-400 border-blue-500/30' : 'bg-pink-950/60 text-pink-400 border-pink-500/30'}">
-            ${s.gender === 'L' ? 'Laki-Laki' : 'Perempuan'}
-          </span>
-        </div>
-      `).join('');
-
+      renderGallery();
+      filterStudents();
+      renderFarewellNotes();
       document.getElementById('mapelContainer').innerHTML = scheduleMapel.map(item => createMapelCardHtml(item, currentDayName)).join('');
       document.getElementById('piketContainer').innerHTML = schedulePiket.map(item => createPiketCardHtml(item, currentDayName)).join('');
 
-      if (typeof lucide !== 'undefined') {
-        lucide.createIcons();
-      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('singleImgModal');
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') navigatePhoto(-1);
+      if (e.key === 'ArrowRight') navigatePhoto(1);
+      if (e.key === 'Escape') closeSingleImgModal();
+    });
+
+    const touchArea = document.getElementById('modalTouchArea');
+    if (touchArea) {
+      touchArea.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      touchArea.addEventListener('touchend', e => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 45) {
+          navigatePhoto(diff < 0 ? 1 : -1);
+        }
+      }, { passive: true });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initParticles();
       renderAllContent();
       detectDeviceOS();
+      updateCountdown();
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
 
-      const heroVid = document.getElementById('heroVideo');
-      if (heroVid) {
-        heroVid.play().catch(err => {
-          console.log("Autoplay ditahan oleh browser:", err);
-        });
-      }
+      playKenanganMusic(false);
+      const unlockAudioOnce = () => {
+        if (!musicUnlocked) {
+          playKenanganMusic(false);
+        }
+        document.removeEventListener('pointerdown', unlockAudioOnce);
+        document.removeEventListener('touchstart', unlockAudioOnce);
+        document.removeEventListener('keydown', unlockAudioOnce);
+      };
+      document.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+      document.addEventListener('touchstart', unlockAudioOnce, { passive: true });
+      document.addEventListener('keydown', unlockAudioOnce, { passive: true });
 
       setTimeout(() => {
         const loader = document.getElementById('loadingScreen');
         const content = document.getElementById('mainContent');
-        
         loader.classList.add('opacity-0');
         setTimeout(() => {
           loader.style.display = 'none';
           content.classList.remove('opacity-0');
-          if (typeof AOS !== 'undefined') {
-            AOS.init({ duration: 500, once: true });
-          }
+          if (typeof AOS !== 'undefined') AOS.init({ duration: 500, once: true });
         }, 500);
-      }, 1500);
+      }, 1100);
     });
   </script>
 </body>
